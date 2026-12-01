@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCCH204A(P) 普通話對話（卷5）- 教師自動批改平台</title>
+    <style>
+        body { font-family: "Microsoft JhengHei", "PMingLiU", sans-serif; background-color: #f4f6f8; margin: 0; padding: 20px; color: #222; }
+        .container { max-width: 1200px; margin: auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
+        h1 { color: #2c3e50; text-align: center; margin-top: 0; }
+        .badge-mode { display: inline-block; background: #e3f2fd; color: #0d47a1; border: 1px solid #90caf9; font-size: 13px; padding: 3px 10px; border-radius: 12px; vertical-align: middle; margin-left: 8px; font-weight: bold; }
+        .panel { margin-bottom: 20px; padding: 18px; border: 1px solid #dcdfe6; background: #fafafa; border-radius: 6px; }
+        .row-flex { display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end; }
+        .field { flex: 1; min-width: 200px; }
+        label { font-weight: bold; display: block; margin-bottom: 6px; font-size: 14px; }
+        input[type="text"], input[type="password"], textarea { width: 100%; padding: 9px 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: inherit; font-size: 14px; }
+        textarea { resize: vertical; line-height: 1.6; }
+
+        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+        button { padding: 10px 18px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: bold; color: white; transition: background 0.2s; }
+        .btn-primary { background-color: #0056b3; }
+        .btn-primary:hover { background-color: #004494; }
+        .btn-success { background-color: #28a745; }
+        .btn-success:hover { background-color: #218838; }
+        .btn-info { background-color: #17a2b8; }
+        .btn-info:hover { background-color: #138496; }
+        .btn-secondary { background-color: #6c757d; }
+        .btn-secondary:hover { background-color: #5a6268; }
+        button:disabled { background-color: #cccccc; cursor: not-allowed; }
+
+        #studentList { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .stu-chip { padding: 6px 12px; border: 1px solid #bbb; border-radius: 20px; background: white; cursor: pointer; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+        .stu-chip.active { border-color: #0056b3; background: #e8f1fb; font-weight: bold; }
+        .stu-chip.done { border-color: #28a745; background: #eaf7ed; color: #155724; }
+        .stu-chip.grading { border-color: #ffc107; background: #fff8e1; color: #856404; }
+        .stu-chip.error { border-color: #dc3545; background: #fbeaea; color: #721c24; }
+
+        #statusBar { margin-top: 10px; font-weight: bold; color: #0056b3; min-height: 20px; }
+
+        /* 考生成績及評語記錄表 */
+        #reportSection { margin-top: 30px; }
+        .report-header { text-align: center; line-height: 1.6; margin-bottom: 15px; }
+        .report-header .org { font-size: 18px; font-weight: bold; }
+        .report-header .course { font-size: 16px; font-weight: bold; }
+        .report-header .title { font-size: 17px; font-weight: bold; margin-top: 4px; }
+        .report-meta { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 8px; font-weight: bold; }
+
+        .record-table { width: 100%; border-collapse: collapse; border: 2px solid #000; font-size: 14px; }
+        .record-table th, .record-table td { border: 1px solid #000; padding: 10px; vertical-align: top; }
+        .record-table th { background-color: #f0f0f0; font-weight: bold; text-align: center; }
+        .col-no { width: 5%; text-align: center; }
+        .col-name { width: 12%; text-align: center; font-weight: bold; }
+        .col-grade { width: 10%; text-align: center; font-weight: bold; }
+        .col-comments { width: 73%; }
+
+        .comment-overall { font-weight: bold; margin-bottom: 8px; }
+        .comment-section { font-weight: bold; margin-top: 8px; margin-bottom: 4px; }
+        .comment-list { margin: 0; padding-left: 18px; list-style-type: none; }
+        .comment-list li { margin-bottom: 4px; line-height: 1.5; }
+        .hint { font-size: 12px; color: #666; margin-top: 6px; }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; padding: 0; max-width: 100%; }
+            .no-print { display: none !important; }
+            .record-table tr { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 class="no-print">🎙️ GCCH204A(P) 普通話對話（卷5・冰皮月餅課程）<span class="badge-mode">僅評核：角色乙</span></h1>
+
+    <!-- 1. 設定區 -->
+    <div class="panel no-print">
+        <div class="row-flex">
+            <div class="field" style="flex: 2;">
+                <label for="apiKey">DeepSeek API Key：</label>
+                <input type="password" id="apiKey" placeholder="請輸入您的 DeepSeek API 金鑰 (sk-...)">
+            </div>
+            <div class="field">
+                <label for="deptInput">院校及學系：</label>
+                <input type="text" id="deptInput" value="IVE (柴灣)" oninput="syncMeta()">
+            </div>
+            <div class="field">
+                <label for="classInput">班別：</label>
+                <input type="text" id="classInput" placeholder="例如：FS113002/1A" oninput="syncMeta()">
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. 匯入 JSON 區 -->
+    <div class="panel no-print">
+        <label>步驟一：匯入 Python 語音轉錄生成的 JSON 檔案</label>
+        <div class="btn-group">
+            <input type="file" id="jsonFileInput" accept=".json" style="display:none;" onchange="handleJsonUpload(event)">
+            <button class="btn-info" onclick="document.getElementById('jsonFileInput').click()">📂 選擇 audio_students_data.json</button>
+            <button class="btn-success" id="batchBtn" onclick="batchGradeAll()" disabled>⚡ 一鍵批量批改全部考生（角色乙）</button>
+            <span id="fileSummary" style="font-size: 14px; color: #555;">尚未載入檔案</span>
+        </div>
+        <div id="studentList"></div>
+        <div id="statusBar"></div>
+    </div>
+
+    <!-- 3. 檢視 / 編輯與單筆批改區 -->
+    <div class="panel no-print">
+        <label>步驟二：檢視對話逐字稿與語音觀察（可人工補充聽錄音的印象後再批改）</label>
+        <div class="row-flex" style="margin-bottom: 10px;">
+            <div class="field">
+                <label for="studentName">考生姓名（角色乙）：</label>
+                <input type="text" id="studentName" placeholder="點擊上方名單帶入，或手動輸入">
+            </div>
+        </div>
+        <label for="audioNotes">角色乙語音與流暢度觀察（AI 聽覺摘要／教師可手動微調）：</label>
+        <textarea id="audioNotes" rows="3" placeholder="例如：能以完整句子對話，語氣禮貌，平翹舌偶有偏誤但不影響溝通..."></textarea>
+
+        <label for="dialogueTranscript" style="margin-top: 10px;">雙人對話逐字稿（已分離角色甲與角色乙）：</label>
+        <textarea id="dialogueTranscript" rows="9" placeholder="角色乙：...\n角色甲：..."></textarea>
+
+        <div class="btn-group">
+            <button class="btn-primary" id="singleGradeBtn" onclick="gradeCurrentInput()">🚀 批改目前這位考生（角色乙）</button>
+            <button class="btn-secondary" onclick="clearCurrentInput()">清空輸入欄</button>
+        </div>
+    </div>
+
+    <!-- 4. 成績報告輸出區 -->
+    <div class="no-print btn-group" style="justify-content: flex-end; margin-bottom: 10px;">
+        <button class="btn-success" onclick="exportToWord()">📄 匯出 Word 檔 (.doc)</button>
+        <button class="btn-primary" onclick="window.print()">🖨️ 列印 / 另存 PDF</button>
+        <button class="btn-secondary" onclick="clearTable()">🗑️ 清空成績表</button>
+    </div>
+
+    <div id="reportSection">
+        <div class="report-header">
+            <div class="org">香港專業教育學院</div>
+            <div class="course">基礎課程文憑（DFS）</div>
+            <div class="course">GCCH204A(P) 職業中文傳意：普通話對話（卷5・冰皮月餅課程）</div>
+            <div class="title">考生成績及評語記錄表（評核對象：角色乙）</div>
+        </div>
+        <div class="report-meta">
+            <span>院校及學系：<span id="metaDept">IVE (柴灣)</span></span>
+            <span>班別：<span id="metaClass">＿＿＿＿＿＿</span></span>
+            <span>（供主考員用）</span>
+        </div>
+
+        <table class="record-table" id="resultTable">
+            <thead>
+                <tr>
+                    <th class="col-no">編號</th>
+                    <th class="col-name">考生姓名</th>
+                    <th class="col-grade">評級</th>
+                    <th class="col-comments">評語（內容組織、互動溝通與語言特徵）</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+        <div class="hint no-print">提示：批改完成後，可直接點擊表格內的「評級」或「評語」進行人工微調，確認無誤再匯出 Word 檔。</div>
+    </div>
+</div>
+
+<script>
+    let loadedStudents = [];
+    let currentIndex = -1;
+    let rowCounter = 0;
+
+    const systemPrompt = `你是職業訓練局 (VTC) 基礎課程文憑「GCCH204A(P) 職業中文傳意：普通話對話」的專業主考員。
+你的任務是批改【卷5：冰皮月餅課程】的電話對話錄音轉錄稿與語音觀察記錄。
+
+【極重要指示：只評核「角色乙」】
+- 對話包含兩位說話者：角色甲（提問者／安居設計公司培訓部行政助理劉展圖）與角色乙（受評考生／香港東方廚藝培訓中心職員周震霆）。
+- 你只需要評核並給分予【角色乙】，切勿把角色甲的表現算進角色乙的評分中；但須參考角色甲的提問與要求，判斷角色乙有否準確回應及複述。
+
+【評核大前提】
+- 整體以考生的「整體表現」評級，以「能傳遞主要信息，達到溝通目的」為大前提，再輔以各項細則調整。
+
+【角色甲背景（供核對角色乙有否正確查詢及回應）】
+- 機構與身份：安居設計公司培訓部行政助理劉展圖（替培訓部主任馮嘉樂跟進）。
+- 訂購要求：人數 20 人、預算 8,000 元、希望安排包班形式、最好於 9月22日（星期六）下午舉行（註：舊版指引作 11月22日，學生說 9月或 11月均視為正確）。
+
+【角色乙必檢內容與評分細則】
+1. 表明身份及了解來電目的：
+   - 先說話接聽電話，表明是「香港東方廚藝培訓中心職員周震霆」，禮貌詢問來電目的。
+2. 查詢資料與複述：
+   - 主動了解對方的訂購要求，包括日期、時間、人數、預算等，並能複述確認。
+3. *提供資料（回覆）【帶星號核心項目】：
+   - 介紹課程特色（試卷原資料：資深專業導師、搓皮/包餡/壓模全體驗、使用優質材料、3款口味餡料、多款精美月餅模具、贈送精美禮盒）。
+     * ★分級關鍵★：若僅大致照試卷讀出資料，偏向 2C；若能轉換為自然口語表達方式、適當補充及拓展內容（例如補充「作品可以作為禮物送給親朋，應節又得體」或形容製作樂趣），可評為 2B 或 2A。
+   - 學費和優惠：學費 $400/人（包括講義及材料費用；若能主動計算 20 人共 $8,000 剛好符合預算，屬優秀表現）；參加者獲贈模具一個。
+   - 參加者須知：逢星期日不提供課程；參加者需自備圍裙。
+4. *解釋不能在指定時段安排團體包班的原因【帶星號核心項目】：
+   - 說明 22/9 下午（或 22/11 下午）那天「導師休假」。
+   - 提供其他選擇：下午 14:30-17:00 可選 18日、21日（或指引提及之 23日，合理即可）。
+   - 進階加分：能力較高者能進一步補充上午 09:30-12:00 時段（17日或 19日可接受預約）。
+5. 禮貌結束對話。
+
+【評級上限與語言特徵規則】
+- 欠缺帶 * 的所有細項（即完全沒有提供課程/學費/須知，亦沒有解釋導師休假及替代時間），視為訊息量不足，評級不能高於 F1；但如果其他方面均表現良好（說話流暢、用詞恰當、態度認真），則可酌情考慮評為 2C。
+- 語言特徵：
+  1. 必須能穩定地以句子為單位進行對話（否則評級不能高於 F1）。
+  2. 語音基本上不影響溝通：如語音錯誤或缺陷時有出現，但不影響溝通，仍可評為 2C 或以上。
+  3. 留意語音轉錄可能帶有輕微聽寫偏差，評分須同時結合提供的「角色乙語音觀察」。
+
+【等級參考（GCCH204A(P) 第2級標準）】
+- 2A（優秀）：完全達到溝通目標；完整準確傳達所有資料及替代方案；善於轉換表達方式、自然補充拓展（如提及送禮應節、主動核算預算、補充上午時段）；互動主動流暢，語氣專業得體，語音清晰自然。
+- 2B（良好）：達到溝通目標；涵蓋絕大部分資料與解釋；能適度轉換口語表達並有少量補充或互動回應；能穩定以完整句子對話，偶有輕微口音或停頓但不影響溝通。
+- 2C（合格／基本達標）：基本達到溝通目標；能大致讀出或交代主要資料與導師休假原因，但表達偏向照稿直讀、較少轉換或拓展；偶有遺漏次要細項或語音缺陷，但整體仍能以句子溝通。
+- F1（不合格）：訊息量嚴重不足（欠缺帶*核心內容且整體表現欠佳），或無法穩定以句子為單位進行對話，或語音/表達嚴重影響理解，未能完成基本溝通任務。
+- F2（嚴重不合格）：幾乎無法回應或完全離題。
+
+【輸出格式要求】
+請嚴格輸出純 JSON 格式，不要包含任何 Markdown 標記，所有文字使用繁體中文：
+{
+  "student_name": "考生姓名",
+  "grade": "2A / 2B / 2C / F1 / F2 其中之一",
+  "comments": {
+    "overall": "一句總評，例如：達到預設的溝通目標，表現良好（2B）：",
+    "content": [
+      "身份與查詢：說明有否表明身份、了解來電目的及查詢/複述日期、人數、預算。",
+      "課程、學費及須知（*項）：列出已涵蓋與遺漏的細節，並點出是『照稿直讀』還是『能轉換口語並補充拓展』。",
+      "包班解釋與替代建議（*項）：說明有否交代導師休假原因及提出合理替代時段（包括有否補充上午時段）。"
+    ],
+    "language": [
+      "句子組織與互動：說明能否穩定以句子進行對話、用詞是否恰當、有否明顯粵語直譯或照讀痕跡。",
+      "語音與態度：結合語音觀察，說明發音清晰度是否影響溝通及電話應對禮貌。"
+    ],
+    "suggestion": "一句具體改進建議（供考生參考）。"
+  }
+}`;
+
+    function syncMeta() {
+        document.getElementById('metaDept').textContent = document.getElementById('deptInput').value.trim() || '＿＿＿＿＿＿';
+        document.getElementById('metaClass').textContent = document.getElementById('classInput').value.trim() || '＿＿＿＿＿＿';
+    }
+
+    function handleJsonUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                const list = Array.isArray(parsed) ? parsed : [parsed];
+
+                loadedStudents = list.map((item, idx) => ({
+                    student_name: item.student_name || `考生 ${idx + 1}`,
+                    dialogue_transcript: item.dialogue_transcript || item.answer_text || '',
+                    student_b_audio_notes: item.student_b_audio_notes || '',
+                    status: 'pending'
+                }));
+
+                document.getElementById('fileSummary').textContent = `✅ 已載入 ${loadedStudents.length} 位考生（${file.name}）`;
+                document.getElementById('batchBtn').disabled = loadedStudents.length === 0;
+                renderStudentChips();
+
+                if (loadedStudents.length > 0) {
+                    selectStudent(0);
+                }
+            } catch (err) {
+                alert('JSON 解析失敗，請確認選擇的是 audio_students_data.json！\n錯誤：' + err.message);
+            }
+        };
+        reader.readAsText(file, 'utf-8');
+    }
+
+    function renderStudentChips() {
+        const container = document.getElementById('studentList');
+        container.innerHTML = '';
+        loadedStudents.forEach((stu, idx) => {
+            const chip = document.createElement('div');
+            chip.className = `stu-chip ${idx === currentIndex ? 'active' : ''} ${stu.status !== 'pending' ? stu.status : ''}`;
+            const icon = stu.status === 'done' ? '✅' : stu.status === 'grading' ? '⏳' : stu.status === 'error' ? '❌' : '🎙️';
+            chip.textContent = `${icon} ${stu.student_name}`;
+            chip.onclick = () => selectStudent(idx);
+            container.appendChild(chip);
+        });
+    }
+
+    function saveCurrentEdit() {
+        if (currentIndex >= 0 && loadedStudents[currentIndex]) {
+            loadedStudents[currentIndex].student_name = document.getElementById('studentName').value.trim();
+            loadedStudents[currentIndex].student_b_audio_notes = document.getElementById('audioNotes').value;
+            loadedStudents[currentIndex].dialogue_transcript = document.getElementById('dialogueTranscript').value;
+        }
+    }
+
+    function selectStudent(idx) {
+        saveCurrentEdit();
+        currentIndex = idx;
+        const stu = loadedStudents[idx];
+        document.getElementById('studentName').value = stu.student_name;
+        document.getElementById('audioNotes').value = stu.student_b_audio_notes;
+        document.getElementById('dialogueTranscript').value = stu.dialogue_transcript;
+        renderStudentChips();
+    }
+
+    function clearCurrentInput() {
+        currentIndex = -1;
+        document.getElementById('studentName').value = '';
+        document.getElementById('audioNotes').value = '';
+        document.getElementById('dialogueTranscript').value = '';
+        renderStudentChips();
+    }
+
+    async function callDeepSeek(apiKey, stuName, audioNotes, transcript) {
+        const userMessage = `受評考生姓名（角色乙）：${stuName}
+
+【角色乙語音與流暢度觀察】：
+${audioNotes || '（未提供額外語音觀察，請以逐字稿內容及句式連貫度為主）'}
+
+【雙人對話逐字稿】：
+${transcript}`;
+
+        const response = await fetch('https://api.deepseek.com/chat/completions', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${apiKey}`
+            },
+            body: JSON.stringify({
+                model: 'deepseek-chat',
+                messages: [
+                    { role: 'system', content: systemPrompt },
+                    { role: 'user', content: userMessage }
+                ],
+                temperature: 0.2
+            })
+        });
+
+        if (!response.ok) {
+            const errText = await response.text();
+            throw new Error(`HTTP ${response.status}: ${errText}`);
+        }
+
+        const data = await response.json();
+        const rawContent = data.choices[0].message.content;
+        const cleanJson = rawContent.replace(/```json|```/g, '').trim();
+        return JSON.parse(cleanJson);
+    }
+
+    async function gradeCurrentInput() {
+        const apiKey = document.getElementById('apiKey').value.trim();
+        const stuName = document.getElementById('studentName').value.trim() || '未提供姓名';
+        const audioNotes = document.getElementById('audioNotes').value.trim();
+        const transcript = document.getElementById('dialogueTranscript').value.trim();
+
+        if (!apiKey) { alert('請先輸入 DeepSeek API Key！'); return; }
+        if (!transcript) { alert('對話逐字稿不能為空！'); return; }
+
+        saveCurrentEdit();
+        setButtonsDisabled(true);
+        const statusBar = document.getElementById('statusBar');
+        statusBar.textContent = `⏳ 正在批改角色乙：${stuName}...`;
+
+        if (currentIndex >= 0 && loadedStudents[currentIndex]) {
+            loadedStudents[currentIndex].status = 'grading';
+            renderStudentChips();
+        }
+
+        try {
+            const result = await callDeepSeek(apiKey, stuName, audioNotes, transcript);
+            renderResultRow(result, stuName);
+            if (currentIndex >= 0 && loadedStudents[currentIndex]) {
+                loadedStudents[currentIndex].status = 'done';
+                renderStudentChips();
+            }
+            statusBar.textContent = `✅ ${stuName} 批改完成！`;
+        } catch (err) {
+            console.error(err);
+            if (currentIndex >= 0 && loadedStudents[currentIndex]) {
+                loadedStudents[currentIndex].status = 'error';
+                renderStudentChips();
+            }
+            statusBar.textContent = `❌ ${stuName} 批改失敗：${err.message}`;
+            alert(`批改 ${stuName} 時發生錯誤：\n${err.message}`);
+        } finally {
+            setButtonsDisabled(false);
+        }
+    }
+
+    async function batchGradeAll() {
+        const apiKey = document.getElementById('apiKey').value.trim();
+        if (!apiKey) { alert('請先輸入 DeepSeek API Key！'); return; }
+        if (loadedStudents.length === 0) { alert('請先匯入 audio_students_data.json！'); return; }
+
+        saveCurrentEdit();
+        setButtonsDisabled(true);
+        const statusBar = document.getElementById('statusBar');
+        let successCount = 0;
+
+        for (let i = 0; i < loadedStudents.length; i++) {
+            const stu = loadedStudents[i];
+            if (stu.status === 'done') {
+                successCount++;
+                continue;
+            }
+            if (!stu.dialogue_transcript || !stu.dialogue_transcript.trim()) {
+                stu.status = 'error';
+                renderStudentChips();
+                continue;
+            }
+
+            currentIndex = i;
+            document.getElementById('studentName').value = stu.student_name;
+            document.getElementById('audioNotes').value = stu.student_b_audio_notes;
+            document.getElementById('dialogueTranscript').value = stu.dialogue_transcript;
+            stu.status = 'grading';
+            renderStudentChips();
+            statusBar.textContent = `⏳ 正在批量批改 (${i + 1}/${loadedStudents.length})：${stu.student_name}...`;
+
+            try {
+                const result = await callDeepSeek(apiKey, stu.student_name, stu.student_b_audio_notes, stu.dialogue_transcript);
+                renderResultRow(result, stu.student_name);
+                stu.status = 'done';
+                successCount++;
+            } catch (err) {
+                console.error(err);
+                stu.status = 'error';
+                statusBar.textContent = `❌ ${stu.student_name} 批改失敗，繼續下一位...`;
+            }
+
+            renderStudentChips();
+            await new Promise(resolve => setTimeout(resolve, 1000));
+        }
+
+        statusBar.textContent = `🎉 批量批改完成！共成功批改 ${successCount} / ${loadedStudents.length} 位考生。`;
+        setButtonsDisabled(false);
+    }
+
+    function setButtonsDisabled(disabled) {
+        document.getElementById('singleGradeBtn').disabled = disabled;
+        document.getElementById('batchBtn').disabled = disabled || loadedStudents.length === 0;
+    }
+
+    function renderResultRow(data, fallbackName) {
+        rowCounter++;
+        const tbody = document.getElementById('tableBody');
+        const displayName = fallbackName || data.student_name || '未提供';
+        const c = data.comments || {};
+
+        const contentItems = (c.content || []).map(item => `<li>➢ ${escapeHtml(item)}</li>`).join('');
+        const langItems = (c.language || []).map(item => `<li>➢ ${escapeHtml(item)}</li>`).join('');
+        const suggestionHtml = c.suggestion ? `<div class="comment-section">• 改進建議：${escapeHtml(c.suggestion)}</div>` : '';
+
+        const rowHtml = `
+            <tr>
+                <td class="col-no">${rowCounter}</td>
+                <td class="col-name" contenteditable="true">${escapeHtml(displayName)}</td>
+                <td class="col-grade" contenteditable="true">${escapeHtml(String(data.grade || ''))}</td>
+                <td class="col-comments" contenteditable="true">
+                    <div class="comment-overall">${escapeHtml(c.overall || '')}</div>
+                    <div class="comment-section">• 內容與溝通任務（角色乙）：</div>
+                    <ul class="comment-list">${contentItems}</ul>
+                    <div class="comment-section">• 語言特徵與互動表現：</div>
+                    <ul class="comment-list">${langItems}</ul>
+                    ${suggestionHtml}
+                </td>
+            </tr>
+        `;
+        tbody.insertAdjacentHTML('beforeend', rowHtml);
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function clearTable() {
+        if (!confirm('確定要清空下方的成績紀錄表嗎？')) return;
+        document.getElementById('tableBody').innerHTML = '';
+        rowCounter = 0;
+        loadedStudents.forEach(s => s.status = 'pending');
+        renderStudentChips();
+    }
+
+    function exportToWord() {
+        const tbody = document.getElementById('tableBody');
+        if (!tbody.children.length) {
+            alert('成績表目前沒有資料，請先進行批改！');
+            return;
+        }
+
+        const reportHtml = document.getElementById('reportSection').innerHTML;
+        const wordDoc = `
+            <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+            <head>
+                <meta charset='utf-8'>
+                <title>GCCH204A(P) 普通話對話考生成績及評語記錄表</title>
+                <style>
+                    body { font-family: "PMingLiU", "Microsoft JhengHei", serif; font-size: 11pt; }
+                    .report-header { text-align: center; line-height: 1.5; margin-bottom: 10pt; }
+                    .org, .course, .title { font-weight: bold; font-size: 13pt; }
+                    .report-meta { margin-bottom: 8pt; font-weight: bold; }
+                    .report-meta span { margin-right: 25pt; }
+                    table { width: 100%; border-collapse: collapse; border: 1.5pt solid #000; }
+                    th, td { border: 1pt solid #000; padding: 6pt; vertical-align: top; }
+                    th { background-color: #f0f0f0; text-align: center; font-weight: bold; }
+                    .col-no, .col-name, .col-grade { text-align: center; }
+                    .comment-overall, .comment-section { font-weight: bold; margin-top: 4pt; }
+                    ul { margin: 2pt 0 4pt 14pt; padding: 0; list-style-type: none; }
+                    li { margin-bottom: 2pt; }
+                    .no-print { display: none; }
+                </style>
+            </head>
+            <body>${reportHtml}</body>
+            </html>
+        `;
+
+        const blob = new Blob(['\ufeff', wordDoc], { type: 'application/msword;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const className = document.getElementById('classInput').value.trim().replace(/[\\/:*?"<>|]/g, '_') || 'GCCH204A';
+        a.href = url;
+        a.download = `GCCH204A_卷5_角色乙成績及評語記錄表_${className}.doc`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+</script>
+</body>
+</html>
